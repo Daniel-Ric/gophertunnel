@@ -156,6 +156,15 @@ const (
 	DisconnectReasonMissingStructureData
 	DisconnectReasonUnsupportedTransport
 	DisconnectReasonSubClientLoginNotBound
+	DisconnectReasonSessionRuntimeError
+	DisconnectReasonSessionInvalidResponse
+	DisconnectReasonSessionNetworkError
+	DisconnectReasonSessionServiceError
+	DisconnectReasonSessionServiceUnavailable
+	DisconnectReasonSessionThrottled
+	DisconnectReasonSessionRequestRejected
+	DisconnectReasonSessionUnknownError
+	DisconnectReasonBrokenData
 )
 
 type Disconnect struct {

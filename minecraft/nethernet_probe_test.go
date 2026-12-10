@@ -29,7 +29,7 @@ func TestDirectNetherNetProbeMatchesOffer(t *testing.T) {
 				if r.Method == http.MethodGet {
 					query := r.URL.Query()
 					probeID = query.Get("id")
-					if query.Get("version") != protocol.CurrentVersion || query.Get("protocol") != "2225" || query.Get("platform") != "1" || probeID == "" {
+					if query.Get("version") != "1.26.70" || query.Get("protocol") != "2259" || query.Get("platform") != "1" || probeID == "" {
 						w.WriteHeader(http.StatusBadRequest)
 						return
 					}

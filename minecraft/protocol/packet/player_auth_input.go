@@ -71,7 +71,7 @@ const (
 	InputFlagSneakReleasedRaw
 	InputFlagSneakPressedRaw
 	InputFlagSneakCurrentRaw
-	InputFlagInternalUpdate
+	InputFlagSwapOffhand
 
 	InputFlagCount
 )
@@ -82,6 +82,7 @@ const (
 	InputModeTouch
 	InputModeGamePad
 	InputModeMotionController
+	InputModeGamePadAndMouse
 	InputModeCount
 )
 

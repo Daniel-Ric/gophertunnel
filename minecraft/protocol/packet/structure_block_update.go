@@ -40,6 +40,8 @@ type StructureBlockUpdate struct {
 	ShouldTrigger bool
 
 	Waterlogged bool
+	// KeepStructureVoid specifies if structure void blocks should be preserved when saving or loading.
+	KeepStructureVoid bool
 }
 
 func (*StructureBlockUpdate) ID() uint32 {
@@ -58,4 +60,5 @@ func (pk *StructureBlockUpdate) Marshal(io protocol.IO) {
 	io.Uint8(&pk.RedstoneSaveMode)
 	io.Bool(&pk.ShouldTrigger)
 	io.Bool(&pk.Waterlogged)
+	io.Bool(&pk.KeepStructureVoid)
 }

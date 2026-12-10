@@ -36,6 +36,8 @@ type CommandBlockUpdate struct {
 	TickDelay uint32
 
 	ExecuteOnFirstTick bool
+	// LastOutputIsRawMessage specifies if LastOutput is a rawtext JSON payload rather than plain text.
+	LastOutputIsRawMessage bool
 }
 
 func (*CommandBlockUpdate) ID() uint32 {
@@ -59,4 +61,5 @@ func (pk *CommandBlockUpdate) Marshal(io protocol.IO) {
 	io.Bool(&pk.ShouldTrackOutput)
 	io.Uint32(&pk.TickDelay)
 	io.Bool(&pk.ExecuteOnFirstTick)
+	io.Bool(&pk.LastOutputIsRawMessage)
 }

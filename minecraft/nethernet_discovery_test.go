@@ -6,7 +6,6 @@ import (
 	"crypto/elliptic"
 	"crypto/rand"
 	"errors"
-	"github.com/df-mc/go-nethernet"
 	"log/slog"
 	"net"
 	"os"
@@ -15,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/df-mc/go-nethernet"
 	"github.com/df-mc/go-nethernet/discovery"
 	"github.com/sandertv/gophertunnel/minecraft/protocol"
 	"github.com/sandertv/gophertunnel/minecraft/protocol/login"
@@ -83,6 +83,16 @@ search:
 	if data.Protocol != protocol.CurrentProtocol || data.Version != protocol.CurrentVersion || data.ServerName != "LAN proxy" || data.LevelName != "Discovery world" || data.ConnectionType != 4 || !data.AcceptsSelfSignedAuth || data.Nonce == "" {
 		t.Fatalf("invalid LAN announcement: %#v", data)
 	}
+	shapeName := protocol.VoxelShapeNameEntry{Name: "minecraft:test_shape", ID: 0}
+	gameData := GameData{
+		WorldName:       "Dual transport world",
+		EntityUniqueID:  1,
+		EntityRuntimeID: 1,
+		VoxelShapes: protocol.VoxelShapes{
+			Shapes:  []protocol.VoxelShape{{}},
+			NameMap: []protocol.VoxelShapeNameEntry{shapeName},
+		},
+	}
 	spawned := make(chan error, 2)
 	go func() {
 		for range 2 {
@@ -93,7 +103,7 @@ search:
 			}
 			go func() {
 				defer c.Close()
-				err := c.StartGameContext(ctx, GameData{WorldName: "Dual transport world", EntityUniqueID: 1, EntityRuntimeID: 1})
+				err := c.StartGameContext(ctx, gameData)
 				spawned <- err
 				<-ctx.Done()
 			}()
@@ -112,6 +122,10 @@ search:
 	for _, c := range []*Conn{lan, httpClient} {
 		if c.GameData().WorldName != "Dual transport world" {
 			t.Fatalf("world = %q", c.GameData().WorldName)
+		}
+		shapes := c.GameData().VoxelShapes
+		if len(shapes.Shapes) != 1 || len(shapes.NameMap) != 1 || shapes.NameMap[0] != shapeName {
+			t.Fatalf("voxel shapes lost during login: %#v", shapes)
 		}
 		if err := <-spawned; err != nil {
 			t.Fatal(err)

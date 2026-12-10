@@ -21,6 +21,12 @@ type PlaySound struct {
 	Handle protocol.Optional[uint64]
 
 	PlaybackPositionSeconds protocol.Optional[float32]
+	// StartDelaySeconds is an optional delay, in seconds, before the playback timeline starts. If not set,
+	// playback starts when the audio is ready. If set, the timeline starts after the delay and audio that
+	// loads later seeks forward to catch up.
+	StartDelaySeconds protocol.Optional[float32]
+	// AttachOptions optionally specifies an entity to attach the sound to so its position follows the entity.
+	AttachOptions protocol.Optional[protocol.SoundAttachOptions]
 }
 
 func (*PlaySound) ID() uint32 {
@@ -36,4 +42,6 @@ func (pk *PlaySound) Marshal(io protocol.IO) {
 	io.Bool(&pk.BypassListenerRangeCheck)
 	protocol.OptionalFunc(io, &pk.Handle, io.Uint64)
 	protocol.OptionalFunc(io, &pk.PlaybackPositionSeconds, io.Float32)
+	protocol.OptionalFunc(io, &pk.StartDelaySeconds, io.Float32)
+	protocol.OptionalMarshaler(io, &pk.AttachOptions)
 }

@@ -83,4 +83,7 @@ type GameData struct {
 	PropertyData map[string]any
 
 	Dimensions []protocol.DimensionDefinition
+	// VoxelShapes holds the voxel shape definitions and name-to-ID mappings sent in the VoxelShapes packet
+	// before StartGame.
+	VoxelShapes protocol.VoxelShapes
 }

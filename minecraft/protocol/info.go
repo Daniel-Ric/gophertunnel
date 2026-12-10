@@ -1,7 +1,8 @@
 package protocol
 
 const (
-	CurrentProtocol = 2225
-
-	CurrentVersion = "1.26.65"
+	// CurrentProtocol is the current protocol version for the version below.
+	CurrentProtocol = 2259
+	// CurrentVersion is the current version of Minecraft as supported by the `packet` package.
+	CurrentVersion = "1.26.70"
 )

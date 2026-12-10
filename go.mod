@@ -4,9 +4,9 @@ go 1.25.0
 
 require (
 	github.com/coreos/go-oidc/v3 v3.17.0
-	github.com/df-mc/go-nethernet v1.0.27
+	github.com/df-mc/go-nethernet v1.0.28-0.20261209093926-4181f32a84de
 	github.com/df-mc/go-playfab/v2 v2.0.2
-	github.com/df-mc/go-xsapi/v2 v2.0.3
+	github.com/df-mc/go-xsapi/v2 v2.0.4-0.20261209093640-5518b9ebde54
 	github.com/df-mc/jsonc v1.0.5
 	github.com/go-gl/mathgl v1.2.0
 	github.com/go-jose/go-jose/v4 v4.1.5
@@ -44,6 +44,4 @@ require (
 	golang.org/x/time v0.14.0 // indirect
 )
 
-require github.com/sandertv/go-raknet v1.15.2-0.20260705184311-0d1fd09e2cf6
-
-require golang.org/x/image v0.21.0 // indirect
+require github.com/cenkalti/backoff/v7 v7.0.0 // indirect

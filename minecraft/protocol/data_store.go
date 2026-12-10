@@ -12,16 +12,7 @@ const (
 	DataStoreControlString
 )
 
-const (
-	DataStorePropertyTypeNone   = 0
-	DataStorePropertyTypeBool   = 1
-	DataStorePropertyTypeInt64  = 2
-	DataStorePropertyTypeDouble = 3
-	DataStorePropertyTypeString = 4
-	DataStorePropertyTypeList   = 5
-	DataStorePropertyTypeMap    = 6
-)
-
+// DataStoreChangeEntry represents a single entry in the data store changes array.
 type DataStoreChangeEntry struct {
 	ChangeType uint32
 
@@ -38,24 +29,17 @@ func (x *DataStoreChangeEntry) Marshal(r IO) {
 	case DataStoreChangeTypeUpdate:
 		Single(r, &x.Update)
 	case DataStoreChangeTypeChange:
-		r.String(&x.Change.DataStoreName)
-		r.String(&x.Change.Property)
-		r.Uint32(&x.Change.UpdateCount)
-		MarshalDataStorePropertyValue(r, &x.Change.NewValue)
+		Single(r, &x.Change)
 	case DataStoreChangeTypeRemoval:
-		r.String(&x.Removal.DataStoreName)
+		Single(r, &x.Removal)
 	default:
 		r.UnknownEnumOption(x.ChangeType, "data store change type")
 	}
 }
 
-type DataStoreUpdate struct {
-	DataStoreName string
-
-	Property string
-
-	Path string
-
+// DataStoreValue is a primitive value of a data store variable.
+type DataStoreValue struct {
+	// ControlType is the type of the value. It is one of the DataStoreControl constants.
 	ControlType uint32
 
 	DoubleValue float64
@@ -63,16 +47,10 @@ type DataStoreUpdate struct {
 	BoolValue bool
 
 	StringValue string
-
-	PropertyUpdateCount uint32
-
-	PathUpdateCount uint32
 }
 
-func (x *DataStoreUpdate) Marshal(r IO) {
-	r.String(&x.DataStoreName)
-	r.String(&x.Property)
-	r.String(&x.Path)
+// Marshal encodes/decodes a DataStoreValue.
+func (x *DataStoreValue) Marshal(r IO) {
 	r.Varuint32(&x.ControlType)
 	switch x.ControlType {
 	case DataStoreControlDouble:
@@ -84,69 +62,49 @@ func (x *DataStoreUpdate) Marshal(r IO) {
 	default:
 		r.UnknownEnumOption(x.ControlType, "data store control type")
 	}
-	r.Uint32(&x.PropertyUpdateCount)
-	r.Uint32(&x.PathUpdateCount)
 }
 
-type DataStorePropertyValue struct {
-	Type int32
-
-	BoolValue bool
-
-	Int64Value int64
-
-	DoubleValue float64
-
-	StringValue string
-
-	ListValue []DataStorePropertyValue
-
-	MapValue []DataStoreMapEntry
-}
-
-type DataStoreMapEntry struct {
-	Key string
-
-	Value DataStorePropertyValue
-}
-
-func MarshalDataStorePropertyValue(r IO, x *DataStorePropertyValue) {
-	r.Int32(&x.Type)
-	switch x.Type {
-	case DataStorePropertyTypeNone:
-
-	case DataStorePropertyTypeBool:
-		r.Bool(&x.BoolValue)
-	case DataStorePropertyTypeInt64:
-		r.Int64(&x.Int64Value)
-	case DataStorePropertyTypeDouble:
-		r.Float64(&x.DoubleValue)
-	case DataStorePropertyTypeString:
-		r.String(&x.StringValue)
-	case DataStorePropertyTypeList:
-		FuncSlice(r, &x.ListValue, func(v *DataStorePropertyValue) {
-			MarshalDataStorePropertyValue(r, v)
-		})
-	case DataStorePropertyTypeMap:
-		FuncSlice(r, &x.MapValue, func(entry *DataStoreMapEntry) {
-			r.String(&entry.Key)
-			MarshalDataStorePropertyValue(r, &entry.Value)
-		})
-	default:
-		r.UnknownEnumOption(x.Type, "data store property type")
-	}
-}
-
-type DataStoreChange struct {
-	DataStoreName string
-
-	Property string
-
+// DataStoreUpdate represents an update to a data store variable.
+type DataStoreUpdate struct {
+	// VariableName is the name of the variable being updated.
+	VariableName string
+	// Value is the new value of the variable.
+	Value DataStoreValue
+	// UpdateCount is the number of times the variable has been updated.
 	UpdateCount uint32
-
-	NewValue DataStorePropertyValue
 }
 
+// Marshal encodes/decodes a DataStoreUpdate.
+func (x *DataStoreUpdate) Marshal(r IO) {
+	r.String(&x.VariableName)
+	Single(r, &x.Value)
+	r.Uint32(&x.UpdateCount)
+}
+
+// DataStoreChange represents a change to a data store variable value.
+type DataStoreChange struct {
+	// VariableName is the name of the variable that changed.
+	VariableName string
+	// UpdateCount is the number of times the variable has been updated.
+	UpdateCount uint32
+	// NewValue is the new variable value.
+	NewValue DataStoreValue
+}
+
+// Marshal encodes/decodes a DataStoreChange.
+func (x *DataStoreChange) Marshal(r IO) {
+	r.String(&x.VariableName)
+	r.Uint32(&x.UpdateCount)
+	Single(r, &x.NewValue)
+}
+
+// DataStoreRemoval represents a removal of a data store variable.
 type DataStoreRemoval struct {
-	DataStoreName string
+	// VariableName is the name of the variable being removed.
+	VariableName string
+}
+
+// Marshal encodes/decodes a DataStoreRemoval.
+func (x *DataStoreRemoval) Marshal(r IO) {
+	r.String(&x.VariableName)
 }
